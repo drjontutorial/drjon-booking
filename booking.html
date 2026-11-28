@@ -211,6 +211,9 @@ const ONLY_SLOTS = {
 // Whole days with no lessons at all.
 const CLOSED_DATES = ['2026-12-17'];
 
+// Extra 1pm slots on normal (non-trip) days — 1pm isn't a regular lesson time.
+const EXTRA_1PM_DATES = ['2026-12-14','2026-12-16'];
+
 function buildWeeks(startISO, endISO) {
   const abbr = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const [y,m,d] = startISO.split('-').map(Number);
@@ -531,7 +534,7 @@ function updateSlotStatus() {
     const tripDay = ONLY_SLOTS && ONLY_SLOTS[c.dataset.date];
     const outOfRange = c.dataset.date < BOOK_START || c.dataset.date > BOOK_END ||
       CLOSED_DATES.includes(c.dataset.date) ||
-      (tripDay ? !tripDay.includes(c.dataset.time) : c.dataset.time === '13:00'); // 1pm only exists for the trip
+      (tripDay ? !tripDay.includes(c.dataset.time) : (c.dataset.time === '13:00' && !EXTRA_1PM_DATES.includes(c.dataset.date))); // 1pm only on trip days + extra dates
     const forcedOpen = !!tripDay && !outOfRange; // trip slots ignore the regular timetable
 
     if(unavailableSlots[c.id] || outOfRange) {
