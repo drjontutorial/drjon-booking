@@ -140,7 +140,7 @@ ol{padding-left:18px;line-height:1.8;font-size:14px}
     <p>The lesson times shown below have been automatically converted to your selected time zone. Please check carefully before confirming your booking.</p>
   </div>
   
-  <div class="dst-notice">✈️ <strong>December lessons:</strong> Dr Jon is travelling in Japan, so lessons are only available on <strong>18, 19, 22, 23, 26, 28 and 30 December</strong>, <strong>1pm–3pm UK time</strong> (10pm–12am Japan time, 9pm–11pm Hong Kong/China time). Choose your time zone below to see the exact times.</div>
+  <div class="dst-notice">✈️ <strong>December lessons:</strong> 12–16 December follow the usual timetable. From 18 December Dr Jon is travelling in Japan, so lessons are only available on <strong>18, 19, 22, 23, 26, 28 and 30 December</strong>, <strong>1pm–3pm UK time</strong> (10pm–12am Japan time, 9pm–11pm Hong Kong/China time). Choose your time zone below to see the exact times.</div>
   <div class="weeks" id="weekTabs"></div>
   <div class="controls-row">
     <button class="clear-btn" onclick="clearAll()">✕ Clear all</button>
@@ -193,11 +193,11 @@ ol{padding-left:18px;line-height:1.8;font-size:14px}
 
 <script>
 // Bookable window — change these two dates to open a new booking period.
-const BOOK_START = '2026-12-18';
+const BOOK_START = '2026-12-12';
 const BOOK_END   = '2026-12-30';
 
-// Japan trip: ONLY these UK-time slots can be booked (22:00–00:00 Japan time).
-// Delete this list (set to null) to go back to the normal regular-timetable rules.
+// Japan trip: on these dates ONLY these UK-time slots can be booked (22:00–00:00 Japan time),
+// and they ignore the regular timetable. Other dates in the window follow the regular timetable.
 const ONLY_SLOTS = {
   '2026-12-18': ['13:00','14:00'], // Takamatsu
   '2026-12-19': ['13:00','14:00'], // Takamatsu
@@ -207,6 +207,9 @@ const ONLY_SLOTS = {
   '2026-12-28': ['13:00','14:00'], // Matsuyama
   '2026-12-30': ['13:00','14:00']  // Kawasaki
 };
+
+// Whole days with no lessons at all.
+const CLOSED_DATES = ['2026-12-17'];
 
 function buildWeeks(startISO, endISO) {
   const abbr = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -525,9 +528,11 @@ function updateSlotStatus() {
     const hasPending = Object.values(allBookings).some(b => b.slotId === c.id && b.status === 'pending');
     const isRegularlyClosed = !!regularTimetable[c.dataset.dow+'_'+c.dataset.time] && !weekOverrideFree[c.id];
 
+    const tripDay = ONLY_SLOTS && ONLY_SLOTS[c.dataset.date];
     const outOfRange = c.dataset.date < BOOK_START || c.dataset.date > BOOK_END ||
-      (ONLY_SLOTS && !(ONLY_SLOTS[c.dataset.date] || []).includes(c.dataset.time));
-    const forcedOpen = ONLY_SLOTS && !outOfRange; // trip slots ignore the regular timetable
+      CLOSED_DATES.includes(c.dataset.date) ||
+      (tripDay ? !tripDay.includes(c.dataset.time) : c.dataset.time === '13:00'); // 1pm only exists for the trip
+    const forcedOpen = !!tripDay && !outOfRange; // trip slots ignore the regular timetable
 
     if(unavailableSlots[c.id] || outOfRange) {
       lbl.classList.add('unavailable');
